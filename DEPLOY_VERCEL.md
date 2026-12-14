@@ -31,3 +31,9 @@ integración carga sola POSTGRES_PRISMA_URL, POSTGRES_URL,
 POSTGRES_URL_NON_POOLING, SUPABASE_URL y la clave de servicio, y la app las lee
 sin cambios: el build usa el session pooler (puerto 5432) para las migraciones
 y la app usa el transaction pooler (puerto 6543). Después hacé un Redeploy.
+
+## Primera cuenta y registros
+
+- Con la base vacía (sin `pnpm db:seed`), la primera persona que se registra en `/login` crea el workspace y queda como OWNER. El nombre sale de `WORKSPACE_NAME` si la definís; si no, "<tu nombre>'s Workspace".
+- Después de esa primera cuenta, los registros quedan cerrados. Para dejar que otras personas se registren, agregá `OPEN_SIGNUP=true` en las variables de Vercel y volvé a publicar.
+- No corras el seed en una URL pública: crea usuarios de prueba con la contraseña `password`.
