@@ -1,14 +1,13 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
-import { writeFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { ApiError, route } from "@/lib/api-helpers";
 import { publish } from "@/lib/events";
+import { saveUpload } from "@/lib/storage";
 
 const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
 
 export const POST = route(async (req) => {
   const user = await requireUser();
@@ -21,12 +20,11 @@ export const POST = route(async (req) => {
 
   const ext = (path.extname(file.name).slice(0, 12).replace(/[^a-zA-Z0-9.]/g, "")) || ".png";
   const stored = `avatar-${randomUUID()}${ext}`;
-  await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(path.join(UPLOAD_DIR, stored), Buffer.from(await file.arrayBuffer()));
+  const avatarUrl = await saveUpload(stored, Buffer.from(await file.arrayBuffer()), file.type);
 
   const updated = await prisma.user.update({
     where: { id: user.id },
-    data: { avatarUrl: `/uploads/${stored}` },
+    data: { avatarUrl },
     select: { id: true, avatarUrl: true },
   });
   publish({ type: "bootstrap" });
