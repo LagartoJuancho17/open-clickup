@@ -37,3 +37,20 @@ y la app usa el transaction pooler (puerto 6543). Después hacé un Redeploy.
 - Con la base vacía (sin `pnpm db:seed`), la primera persona que se registra en `/login` crea el workspace y queda como OWNER. El nombre sale de `WORKSPACE_NAME` si la definís; si no, "<tu nombre>'s Workspace".
 - Después de esa primera cuenta, los registros quedan cerrados. Para dejar que otras personas se registren, agregá `OPEN_SIGNUP=true` en las variables de Vercel y volvé a publicar.
 - No corras el seed en una URL pública: crea usuarios de prueba con la contraseña `password`.
+
+## Entrar con Google
+
+La pantalla de `/login` tiene el botón "Continue with Google". Para que funcione:
+
+1. En Google Cloud Console (console.cloud.google.com), creá un proyecto o usá uno existente.
+2. En "Google Auth Platform" (o "APIs & Services > OAuth consent screen"), configurá la pantalla de consentimiento: tipo "External", nombre de la app y tu email de soporte. Podés dejarla en modo "Testing" y agregar tu cuenta como usuario de prueba.
+3. En "Clients" (o "Credentials > Create credentials > OAuth client ID"), creá un cliente de tipo "Web application" con:
+   - Authorized JavaScript origins: `https://open-clickup.vercel.app`
+   - Authorized redirect URIs: `https://open-clickup.vercel.app/api/auth/google/callback`
+4. En Vercel > open-clickup > Settings > Environment Variables (Production), agregá `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` con los valores del cliente. Opcional: `APP_URL=https://open-clickup.vercel.app` si usás un dominio propio.
+5. Volvé a publicar.
+
+Quién puede entrar con Google:
+
+- Una cuenta que ya existe en la app entra si su email de Google es el mismo.
+- Una cuenta nueva se crea solo si es la primera de todas, si su email está en `ALLOWED_EMAILS` (separados por comas) o si `OPEN_SIGNUP=true`.
