@@ -22,3 +22,12 @@
 - Sin `DATABASE_URL` la app compila pero no deja entrar.
 - Vercel acepta subidas de hasta unos 4,5 MB por archivo.
 - El tiempo real usa memoria del servidor: los cambios de otro dispositivo aparecen al recargar.
+
+## Opción automática: integración de Supabase con Vercel
+
+En vez de copiar las variables a mano, podés conectar el proyecto de Supabase
+con el de Vercel desde Supabase (Organization > Integrations > Vercel). La
+integración carga sola POSTGRES_PRISMA_URL, POSTGRES_URL,
+POSTGRES_URL_NON_POOLING, SUPABASE_URL y la clave de servicio, y la app las lee
+sin cambios: el build usa el session pooler (puerto 5432) para las migraciones
+y la app usa el transaction pooler (puerto 6543). Después hacé un Redeploy.
