@@ -9,8 +9,36 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    // Migrations use DIRECT_URL when set (Supabase session pooler or direct
-    // connection); the app itself uses DATABASE_URL (see lib/db.ts).
-    url: process.env["DIRECT_URL"] ?? process.env["DATABASE_URL"],
+    // Migrations need a session connection (see migrationUrl below); the app
+    // itself uses the pooled URL (see lib/database-url.ts).
+    url: migrationUrl(),
   },
 });
+
+// Picks the URL for `prisma migrate`. DIRECT_URL wins when set. Otherwise, with
+// the Supabase integration for Vercel, the transaction pooler URL (port 6543)
+// is turned into the session pooler (port 5432), which works over IPv4 from
+// Vercel's build machines, unlike Supabase's direct db.<ref>.supabase.co host.
+function migrationUrl(): string | undefined {
+  const pick = (name: string) => {
+    const v = process.env[name];
+    return v && v.trim() ? v.trim() : undefined;
+  };
+  const direct = pick("DIRECT_URL");
+  if (direct) return direct;
+  const pooled = pick("POSTGRES_URL") ?? pick("POSTGRES_PRISMA_URL");
+  if (pooled) {
+    try {
+      const url = new URL(pooled);
+      if (url.hostname.endsWith("pooler.supabase.com")) {
+        url.port = "5432";
+        for (const p of ["pgbouncer", "supa", "workaround"]) url.searchParams.delete(p);
+        if (!url.searchParams.has("sslmode")) url.searchParams.set("sslmode", "require");
+        return url.toString();
+      }
+    } catch {
+      // fall through
+    }
+  }
+  return pick("POSTGRES_URL_NON_POOLING") ?? pick("DATABASE_URL") ?? pooled;
+}

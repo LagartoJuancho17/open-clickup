@@ -8,7 +8,8 @@ import path from "node:path";
 // set. Without them (local development) files are written to public/uploads.
 
 const SUPABASE_URL = process.env.SUPABASE_URL?.replace(/\/+$/, "");
-const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+// SUPABASE_SECRET_KEY is the newer name the Supabase integration may set.
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY;
 const BUCKET = process.env.SUPABASE_STORAGE_BUCKET || "uploads";
 const LOCAL_DIR = path.join(process.cwd(), "public", "uploads");
 
